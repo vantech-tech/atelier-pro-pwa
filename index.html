@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <title>Atelier Pro</title>
+  <meta name="description" content="Application de gestion Manfera pour couturiers et ateliers : clients, mesures, commandes, facturation FCFA et dépenses 100% hors-ligne.">
+  <meta name="theme-color" content="#1e1b4b">
+  <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Atelier Pro"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="./assets/icons/icon-192.png>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+
+  <!-- PAGE DE CONNEXION -->
+  <div id="login-screen" style="display: none; position: fixed; inset: 0; z-index: 9999; background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e1b4b 100%); align-items: center; justify-content: center;">
+    <div class="login-card" style="background: white; border-radius: 20px; padding: 40px 36px; width: 100%; max-width: 420px; box-shadow: 0 25px 60px rgba(0,0,0,0.4); margin: 20px;">
+      <div style="text-align: center; margin-bottom: 32px;">
+        <img src="./assets/logo-manfera.png" alt="Manfera" style="max-width: 180px; max-height: 100px; object-fit: contain; margin-bottom: 12px;">
+        <p style="font-size: 13px; color: #6d12e5; margin: 0; font-family: Georgia, 'Times New Roman', Times, serif; font-weight: bold;font-style: italic;">Révèle ton charisme !!!!</p>
+      </div>
+      <form id="login-form" onsubmit="App.handleLogin(event)">
+        <div style="margin-bottom: 16px;">
+          <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">Nom d'utilisateur</label>
+          <input type="text" id="login-username" autocomplete="username"
+            style="width: 100%; padding: 12px 14px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 15px; outline: none; box-sizing: border-box; transition: border-color 0.2s;"
+            placeholder="ex: admin" onfocus="this.style.borderColor='#4f46e5'" onblur="this.style.borderColor='#e2e8f0'" required>
+        </div>
+        <div style="margin-bottom: 20px;">
+          <label for="login-password" style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">Mot de passe</label>
+          <div style="position: relative; display: flex; align-items: center;">
+            <input type="password" id="login-password" autocomplete="current-password"
+              style="width: 100%; padding: 12px 44px 12px 14px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 15px; outline: none; box-sizing: border-box; transition: border-color 0.2s;"
+              placeholder="••••••••" onfocus="this.style.borderColor='#4f46e5'" onblur="this.style.borderColor='#e2e8f0'" required>
+            <button type="button" id="toggle-login-password" class="password-toggle-btn"
+              onclick="App.toggleLoginPasswordVisibility()"
+              aria-label="Afficher le mot de passe" aria-pressed="false" title="Afficher / masquer le mot de passe">
+              <svg id="login-password-eye-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg id="login-password-eye-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: none;">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="login-error" style="display: none; background: #fee2e2; color: #991b1b; border-radius: 8px; padding: 10px 14px; font-size: 13px; font-weight: 600; margin-bottom: 16px; text-align: center;">
+          ❌ Identifiant ou mot de passe incorrect.
+        </div>
+        <button type="submit" style="width: 100%; padding: 13px; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white; font-size: 15px; font-weight: 700; border: none; border-radius: 10px; cursor: pointer; letter-spacing: 0.3px; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
+          🔐 Se Connecter
+        </button>
+        <!--div style="text-align: center; margin-top: 20px; font-size: 12px; color: #94a3b8;">
+          Connexion par défaut : <strong>admin</strong> / <strong>manfera2024</strong>
+        </div-->
+      </form>
+    </div>
+  </div>
+
+  <div id="app-container" style="display: none;">
+
+    <!-- SIDEBAR (DESKTOP) -->
+    <aside class="sidebar">
+      <div class="sidebar-header" style="padding: 12px 16px;">
+        <img src="./assets/logo-manfera.png" alt="Manfera" style="max-width: 140px; max-height: 60px; object-fit: contain; display: block; border-radius: 8px; background: #ffffff; padding: 4px 8px;">
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard" onclick="App.navigateTo('dashboard')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          Tableau de bord
+        </button>
+
+        <button class="nav-item" data-view="clients" onclick="App.navigateTo('clients')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          Fiches Clients
+        </button>
+
+        <button class="nav-item" data-view="measurements" onclick="App.navigateTo('measurements')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.3 8.7 8.7 21.3c-1 1-2.5 1-3.4 0l-2.6-2.6c-1-1-1-2.5 0-3.4L15.3 2.7c1-1 2.5-1 3.4 0l2.6 2.6c1 1 1 2.5 0 3.4Z"></path><path d="m14.5 3.5 5 5"></path><path d="m11.5 6.5 3 3"></path><path d="m8.5 9.5 3 3"></path><path d="m5.5 12.5 3 3"></path></svg>
+          Carnet de Mesures
+        </button>
+
+        <button class="nav-item" data-view="orders" onclick="App.navigateTo('orders')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 2 18 2 18 6 6 6 6 2"></polygon><rect x="3" y="6" width="18" height="16" rx="2"></rect><line x1="10" y1="12" x2="14" y2="12"></line></svg>
+          Commandes
+        </button>
+
+        <button class="nav-item" data-view="invoices" onclick="App.navigateTo('invoices')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+          Factures &amp; Dépenses
+        </button>
+
+        <button class="nav-item" data-view="caisse" onclick="App.navigateTo('caisse')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+          Caisse &amp; Banque
+        </button>
+
+        <button class="nav-item" data-view="tailors" onclick="App.navigateTo('tailors')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          Équipe &amp; Ouvriers
+        </button>
+
+        <button class="nav-item" data-view="settings" onclick="App.navigateTo('settings')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          Paramètres Atelier
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="connection-status-badge" class="offline-badge">
+          <span class="dot"></span>
+          <span class="status-text">Hors-ligne (Actif)</span>
+        </div>
+        <div id="current-user-badge" style="font-size: 11px; color: #cbd5e1; text-align: center; margin-top: 6px; font-weight: 600;"></div>
+        <div style="font-size: 11px; color: #94a3b8; text-align: center; margin-top: 2px;">Manfera v2.0 • FCFA</div>
+        <div style="margin-top: 8px; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;">
+          <button onclick="App.changeOwnPassword()" style="font-size: 11px; color: #38bdf8; background: rgba(56,189,248,0.12); border: none; border-radius: 6px; padding: 4px 8px; cursor: pointer;">🔑 Mot de passe</button>
+          <button onclick="App.logout()" style="font-size: 11px; color: #ef4444; background: rgba(239,68,68,0.1); border: none; border-radius: 6px; padding: 4px 10px; cursor: pointer;">🔒 Déconnexion</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- BACKDROP MENU MOBILE -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="App.closeMobileSidebar()"></div>
+
+    <!-- MOBILE TOPBAR -->
+    <header class="mobile-topbar">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <button type="button" class="mobile-menu-btn" onclick="App.toggleMobileSidebar()" aria-label="Ouvrir le menu">☰</button>
+        <img src="./assets/logo-manfera.png" alt="Manfera" style="max-height: 36px; object-fit: contain; border-radius: 6px; background: #ffffff; padding: 2px 6px;">
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT WRAPPER -->
+    <main class="main-content">
+      
+      <!-- DESKTOP TOPBAR -->
+      <div class="topbar">
+        <div class="topbar-left">
+          <h2 id="current-view-title" class="page-title">Tableau de bord</h2>
+        </div>
+        <div class="topbar-right"></div>
+      </div>
+
+      <!-- VIEW : DASHBOARD -->
+      <section id="view-dashboard" class="view-container">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background: #e0e7ff; color: #3730a3;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-label">Chiffre d'Affaires</div>
+              <div id="kpi-total-revenue" class="kpi-value">0 FCFA</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background: #d1fae5; color: #065f46;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-label">Avances Encaissées</div>
+              <div id="kpi-total-advances" class="kpi-value">0 FCFA</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background: #fee2e2; color: #991b1b;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-label">Restes à Percevoir</div>
+              <div id="kpi-total-due" class="kpi-value">0 FCFA</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background: #fef3c7; color: #92400e;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-label">Commandes Actives</div>
+              <div id="kpi-active-orders" class="kpi-value">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alertes de Livraison de la semaine -->
+        <div class="card" style="margin-bottom: 24px; border-left: 4px solid var(--accent);">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+            <h3 style="font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+              <span>🚨</span> Livraisons Urgentes &amp; de la Semaine
+            </h3>
+            <span id="urgent-orders-count" class="badge badge-warning">0 commande</span>
+          </div>
+          <div id="dashboard-urgent-list" style="display: flex; flex-direction: column; gap: 8px;">
+            <!-- Remplit dynamiquement -->
+          </div>
+        </div>
+
+        <!-- Dernières Commandes & Activités Récentes -->
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;">
+            <h3 style="font-size: 16px; font-weight: 700;">Dernières Commandes de l'Atelier</h3>
+            <button class="btn btn-sm btn-secondary" onclick="App.navigateTo('orders')">Voir toutes les commandes →</button>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>N° Commande</th>
+                  <th>Client</th>
+                  <th>Tenue / Modèle</th>
+                  <th>Ouvrier</th>
+                  <th>Livraison</th>
+                  <th>Statut Atelier</th>
+                  <th>Paiement</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-recent-orders-table">
+                <!-- Rempli en JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW : CAISSE & VERSEMENTS BANCAIRES -->
+      <section id="view-caisse" class="view-container" style="display: none;">
+        <!-- KPI Caisse -->
+        <div class="kpi-grid" style="margin-bottom: 20px;">
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background: #dbeafe; color: #1d4ed8;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-label">Solde Disponible en Caisse</div>
+              <div id="caisse-current-balance" class="kpi-value" style="color: var(--primary);">0 FCFA</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background: #d1fae5; color: #065f46;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-label">Total Encaissements (Entrées)</div>
+              <div id="caisse-total-in" class="kpi-value" style="color: var(--success);">0 FCFA</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background: #fee2e2; color: #991b1b;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline><polyline points="17 18 23 18 23 12"></polyline></svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-label">Dépenses Déduites</div>
+              <div id="caisse-total-expenses" class="kpi-value" style="color: var(--danger);">0 FCFA</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background: #e0e7ff; color: #3730a3;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"></path><path d="M3 10h18"></path><path d="M5 6l7-3 7 3"></path><path d="M4 10v11"></path><path d="M20 10v11"></path><path d="M8 14v3"></path><path d="M12 14v3"></path><path d="M16 14v3"></path></svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-label">Total Versé en Banque</div>
+              <div id="caisse-total-bank" class="kpi-value" style="color: #4338ca;">0 FCFA</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Onglets Caisse -->
+        <div class="tabs-bar">
+          <button id="tab-caisse-all" class="tab-item active" onclick="App.switchCaisseFilter('ALL')">
+            📒 Tous les mouvements
+          </button>
+          <button id="tab-caisse-in" class="tab-item" onclick="App.switchCaisseFilter('ENCAISSEMENT')">
+            💵 Encaissements (Entrées)
+          </button>
+          <button id="tab-caisse-expenses" class="tab-item" onclick="App.switchCaisseFilter('DEPENSE')">
+            🧵 Dépenses (Sorties)
+          </button>
+          <button id="tab-caisse-bank" class="tab-item" onclick="App.switchCaisseFilter('VIREMENT_BANQUE')">
+            🏦 Versements Banque
+          </button>
+        </div>
+
+        <!-- Barre d'actions & recherche -->
+        <div class="section-header">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="caisse-search-input" placeholder="Rechercher référence, description, banque..." oninput="App.filterCaisse()">
+          </div>
+
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-secondary" onclick="App.exportCaisseCSV()">Export CSV</button>
+            <button class="btn btn-secondary" onclick="App.openNewExpenseModal()">+ Nouvelle Dépense</button>
+            <button id="btn-caisse-bank-transfer" class="btn btn-indigo" onclick="App.openBankTransferModal()">🏦 Versement / Virement Banque</button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Description / Détails</th>
+                <th>Référence &amp; Mode</th>
+                <th>Montant</th>
+                <th>Solde Caisse</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="caisse-table-body">
+              <!-- Rempli en JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW : CLIENTS -->
+      <section id="view-clients" class="view-container" style="display: none;">
+        <div class="section-header">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="clients-search-input" placeholder="Rechercher par nom ou numéro..." oninput="App.filterClients()">
+          </div>
+
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <select id="clients-gender-filter" class="form-control" style="width: auto;" onchange="App.filterClients()">
+              <option value="ALL">Tous les genres</option>
+              <option value="HOMME">Hommes</option>
+              <option value="FEMME">Femmes</option>
+              <option value="ENFANT">Enfants</option>
+            </select>
+            <button class="btn btn-secondary" onclick="App.exportClientsCSV()">Export CSV</button>
+            <button id="btn-new-client" class="btn btn-primary" onclick="App.openNewClientModal()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+              Nouveau Client
+            </button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Nom Complet</th>
+                <th>Téléphone / WhatsApp</th>
+                <th>Genre</th>
+                <th>Quartier / Ville</th>
+                <th>Mesures</th>
+                <th>Commandes</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="clients-table-body">
+              <!-- Rempli en JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW : MESURES (ANATOMIQUE & GRILLE) -->
+      <section id="view-measurements" class="view-container" style="display: none;">
+        <div class="section-header">
+          <div>
+            <h3 style="font-size: 18px; font-weight: 700;">Carnet de Mesures &amp; Mensurations</h3>
+            <p style="font-size: 13px; color: var(--text-muted);">Sélectionnez un client pour consulter ou enregistrer ses mensurations complètes.</p>
+          </div>
+          <div class="measurements-toolbar" style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <select id="measurements-client-select" class="form-control measurements-client-select" onchange="App.loadClientMeasurementsForView()">
+              <!-- Options de clients remplies dynamiquement -->
+            </select>
+            <button class="btn btn-primary" onclick="App.openMeasurementsModal()">Modifier / Saisir Mesures</button>
+          </div>
+        </div>
+
+        <!-- Guide Anatomique Visuel & Fiche de Mesures -->
+        <div class="measurements-layout">
+          <!-- Guide Silhouette Visuelle -->
+          <div class="card silhouette-wrapper">
+            <div style="text-align: center; width: 100%;">
+              <div style="font-size: 12px; font-weight: 700; color: var(--primary); text-transform: uppercase; margin-bottom: 8px;">
+                Guide Anatomique des Mesures
+              </div>
+              <svg viewBox="0 0 200 380" style="max-height: 330px; width: auto; margin: 0 auto; display: block;">
+                <!-- Silhouette humaine stylisée -->
+                <circle cx="100" cy="35" r="18" fill="#e0e7ff" stroke="#312e81" stroke-width="2"/>
+                <!-- Corps haut -->
+                <path d="M75 58 Q100 64 125 58 L142 98 L126 150 L74 150 L58 98 Z" fill="#f8fafc" stroke="#312e81" stroke-width="2"/>
+                <!-- Bras gauche et droit -->
+                <line x1="58" y1="98" x2="42" y2="175" stroke="#312e81" stroke-width="2"/>
+                <line x1="142" y1="98" x2="158" y2="175" stroke="#312e81" stroke-width="2"/>
+                <!-- Bassin -->
+                <path d="M74 150 L126 150 L132 190 L68 190 Z" fill="#f8fafc" stroke="#312e81" stroke-width="2"/>
+                <!-- Jambes -->
+                <line x1="82" y1="190" x2="78" y2="340" stroke="#312e81" stroke-width="2.5"/>
+                <line x1="118" y1="190" x2="122" y2="340" stroke="#312e81" stroke-width="2.5"/>
+                
+                <!-- Lignes de repères de mesures interactives -->
+                <!-- Cou -->
+                <line x1="88" y1="54" x2="112" y2="54" stroke="#d97706" stroke-width="2.5" stroke-dasharray="2 2"/>
+                <text x="116" y="56" font-size="8" fill="#d97706" font-weight="bold">1. Cou</text>
+
+                <!-- Épaules -->
+                <line x1="68" y1="68" x2="132" y2="68" stroke="#d97706" stroke-width="2.5"/>
+                <text x="135" y="70" font-size="8" fill="#d97706" font-weight="bold">2. Carrure</text>
+
+                <!-- Poitrine -->
+                <line x1="68" y1="102" x2="132" y2="102" stroke="#d97706" stroke-width="2.5" stroke-dasharray="2 2"/>
+                <text x="135" y="104" font-size="8" fill="#d97706" font-weight="bold">3. Poitrine</text>
+
+                <!-- Taille -->
+                <line x1="74" y1="135" x2="126" y2="135" stroke="#d97706" stroke-width="2.5" stroke-dasharray="2 2"/>
+                <text x="130" y="137" font-size="8" fill="#d97706" font-weight="bold">4. Taille</text>
+
+                <!-- Bassin / Hanches -->
+                <line x1="68" y1="172" x2="132" y2="172" stroke="#d97706" stroke-width="2.5" stroke-dasharray="2 2"/>
+                <text x="135" y="174" font-size="8" fill="#d97706" font-weight="bold">5. Bassin</text>
+
+                <!-- Manche -->
+                <line x1="142" y1="98" x2="158" y2="175" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="3 3"/>
+                <text x="162" y="140" font-size="8" fill="#2563eb" font-weight="bold">6. Manche</text>
+
+                <!-- Cuisse -->
+                <line x1="72" y1="220" x2="92" y2="220" stroke="#059669" stroke-width="2.5"/>
+                <text x="14" y="222" font-size="8" fill="#059669" font-weight="bold">7. Cuisse</text>
+
+                <!-- Longueur pantalon -->
+                <line x1="68" y1="172" x2="68" y2="340" stroke="#7c3aed" stroke-width="2" stroke-dasharray="2 2"/>
+                <text x="18" y="270" font-size="8" fill="#7c3aed" font-weight="bold">8. Longueur</text>
+              </svg>
+              <div style="font-size: 11px; color: #64748b; margin-top: 6px;">Prise debout, ruban souple et ajusté sans serrer.</div>
+            </div>
+          </div>
+
+          <div id="measurements-display-card" class="card">
+            <!-- Rempli dynamiquement avec fiche anatomique et mesures en cm -->
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW : CAISSE & VERSEMENTS BANCAIRES -->
+      <section id="view-caisse" class="view-container" style="display: none;">
+        <!-- KPI Caisse -->
+        <div class="kpi-grid" style="margin-bottom: 20px;">
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background: #dbeafe; color: #1d4ed8;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-label">Solde Disponible en Caisse</div>
+              <div id="caisse-current-balance" class="kpi-value" style="color: var(--primary);">0 FCFA</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background: #d1fae5; color: #065f46;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-label">Total Encaissements (Entrées)</div>
+              <div id="caisse-total-in" class="kpi-value" style="color: var(--success);">0 FCFA</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background: #fee2e2; color: #991b1b;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline><polyline points="17 18 23 18 23 12"></polyline></svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-label">Dépenses Déduites</div>
+              <div id="caisse-total-expenses" class="kpi-value" style="color: var(--danger);">0 FCFA</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background: #e0e7ff; color: #3730a3;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"></path><path d="M3 10h18"></path><path d="M5 6l7-3 7 3"></path><path d="M4 10v11"></path><path d="M20 10v11"></path><path d="M8 14v3"></path><path d="M12 14v3"></path><path d="M16 14v3"></path></svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-label">Total Versé en Banque</div>
+              <div id="caisse-total-bank" class="kpi-value" style="color: #4338ca;">0 FCFA</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Onglets Caisse -->
+        <div class="tabs-bar">
+          <button id="tab-caisse-all" class="tab-item active" onclick="App.switchCaisseFilter('ALL')">
+            📒 Tous les mouvements
+          </button>
+          <button id="tab-caisse-in" class="tab-item" onclick="App.switchCaisseFilter('ENCAISSEMENT')">
+            💵 Encaissements (Entrées)
+          </button>
+          <button id="tab-caisse-expenses" class="tab-item" onclick="App.switchCaisseFilter('DEPENSE')">
+            🧵 Dépenses (Sorties)
+          </button>
+          <button id="tab-caisse-bank" class="tab-item" onclick="App.switchCaisseFilter('VIREMENT_BANQUE')">
+            🏦 Versements Banque
+          </button>
+        </div>
+
+        <!-- Barre d'actions & recherche -->
+        <div class="section-header">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="caisse-search-input" placeholder="Rechercher référence, description, banque..." oninput="App.filterCaisse()">
+          </div>
+
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-secondary" onclick="App.exportCaisseCSV()">Export CSV</button>
+            <button class="btn btn-secondary" onclick="App.openNewExpenseModal()">+ Nouvelle Dépense</button>
+            <button id="btn-caisse-bank-transfer" class="btn btn-indigo" onclick="App.openBankTransferModal()">🏦 Versement / Virement Banque</button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Description / Détails</th>
+                <th>Référence &amp; Mode</th>
+                <th>Montant</th>
+                <th>Solde Caisse</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="caisse-table-body">
+              <!-- Rempli en JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW : COMMANDES (LISTE & KANBAN) -->
+      <section id="view-orders" class="view-container" style="display: none;">
+        <div class="section-header">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="orders-search-input" placeholder="Recherche commande ou client..." oninput="App.filterOrders()">
+          </div>
+
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <div style="display: flex; background: #e2e8f0; border-radius: 8px; padding: 2px;">
+              <button id="btn-toggle-orders-kanban" class="btn btn-sm btn-secondary active" onclick="App.setOrdersDisplayMode('kanban')">Kanban</button>
+              <button id="btn-toggle-orders-table" class="btn btn-sm btn-secondary" onclick="App.setOrdersDisplayMode('table')">Liste</button>
+            </div>
+            <button class="btn btn-secondary" onclick="App.exportOrdersCSV()">Export CSV</button>
+            <button id="btn-new-order" class="btn btn-primary" onclick="App.openNewOrderModal()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+              Nouvelle Commande
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode Kanban -->
+        <div id="orders-kanban-view" class="kanban-board">
+          <!-- Colonnes de statut : En attente, Coupe & Montage, Essayage, Prêt, Livré -->
+        </div>
+
+        <!-- Mode Table Liste -->
+        <div id="orders-table-view" class="table-responsive" style="display: none;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>N° Commande</th>
+                <th>Client</th>
+                <th>Type de Tenue</th>
+                <th>Ouvrier</th>
+                <th>Description / Tissu</th>
+                <th>Dépôt</th>
+                <th>Livraison</th>
+                <th>Statut</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="orders-table-body">
+              <!-- Rempli en JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW : FACTURES & CAISSE (RECETTES, DÉPENSES & BÉNÉFICE) -->
+      <section id="view-invoices" class="view-container" style="display: none;">
+        <!-- Onglets Caisse -->
+        <div class="tabs-bar">
+          <button id="tab-btn-invoices" class="tab-item active" onclick="App.switchCashierTab('invoices')">
+            🧾 Factures &amp; Règlements
+          </button>
+          <button id="tab-btn-expenses" class="tab-item" onclick="App.switchCashierTab('expenses')">
+            🧵 Journal des Dépenses &amp; Fournitures
+          </button>
+        </div>
+
+        <!-- Résumé Financier Net de l'Atelier -->
+        <div class="kpi-grid" style="margin-bottom: 20px;">
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background: #d1fae5; color: #065f46;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-label">Recettes Encaissées</div>
+              <div id="cashier-total-in" class="kpi-value" style="color: var(--success);">0 FCFA</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background: #fee2e2; color: #991b1b;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline><polyline points="17 18 23 18 23 12"></polyline></svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-label">Dépenses &amp; Fournitures</div>
+              <div id="cashier-total-out" class="kpi-value" style="color: var(--danger);">0 FCFA</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background: #e0e7ff; color: #3730a3;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-label">Bénéfice Net Atelier</div>
+              <div id="cashier-net-profit" class="kpi-value" style="color: var(--primary);">0 FCFA</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sous-vue : Factures Clients -->
+        <div id="cashier-invoices-section">
+          <div class="section-header">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" id="invoices-search-input" placeholder="Recherche facture, client..." oninput="App.filterInvoices()">
+            </div>
+
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <select id="invoices-status-filter" class="form-control" style="width: auto;" onchange="App.filterInvoices()">
+                <option value="ALL">Tous les statuts</option>
+                <option value="NON_PAYE">Non payé</option>
+                <option value="ACOMPTE">Acompte perçu</option>
+                <option value="SOLDE">Soldé</option>
+              </select>
+              <button class="btn btn-secondary" onclick="App.exportInvoicesCSV()">Export CSV</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>N° Facture</th>
+                  <th>Réf Commande</th>
+                  <th>Client</th>
+                  <th>Montant Total</th>
+                  <th>Avance Reçue</th>
+                  <th>Reste à Payer</th>
+                  <th>Statut</th>
+                  <th style="text-align: right;">Facture &amp; Reçu</th>
+                </tr>
+              </thead>
+              <tbody id="invoices-table-body">
+                <!-- Rempli en JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Sous-vue : Dépenses Atelier -->
+        <div id="cashier-expenses-section" style="display: none;">
+          <div class="section-header">
+            <h3 style="font-size: 16px; font-weight: 700;">Journal des Dépenses &amp; Achat Fournitures</h3>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn btn-secondary" onclick="App.exportExpensesCSV()">Export CSV</button>
+              <button class="btn btn-primary" onclick="App.openNewExpenseModal()">+ Nouvelle Dépense</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Catégorie</th>
+                  <th>Description</th>
+                  <th>Montant</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="expenses-table-body">
+                <!-- Rempli en JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW : CAISSE & VERSEMENTS BANCAIRES -->
+      <section id="view-caisse" class="view-container" style="display: none;">
+        <!-- KPI Caisse -->
+        <div class="kpi-grid" style="margin-bottom: 20px;">
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background: #dbeafe; color: #1d4ed8;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-label">Solde Disponible en Caisse</div>
+              <div id="caisse-current-balance" class="kpi-value" style="color: var(--primary);">0 FCFA</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background: #d1fae5; color: #065f46;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-label">Total Encaissements (Entrées)</div>
+              <div id="caisse-total-in" class="kpi-value" style="color: var(--success);">0 FCFA</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background: #fee2e2; color: #991b1b;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline><polyline points="17 18 23 18 23 12"></polyline></svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-label">Dépenses Déduites</div>
+              <div id="caisse-total-expenses" class="kpi-value" style="color: var(--danger);">0 FCFA</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon" style="background: #e0e7ff; color: #3730a3;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"></path><path d="M3 10h18"></path><path d="M5 6l7-3 7 3"></path><path d="M4 10v11"></path><path d="M20 10v11"></path><path d="M8 14v3"></path><path d="M12 14v3"></path><path d="M16 14v3"></path></svg>
+            </div>
+            <div class="kpi-info">
+              <div class="kpi-label">Total Versé en Banque</div>
+              <div id="caisse-total-bank" class="kpi-value" style="color: #4338ca;">0 FCFA</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Onglets Caisse -->
+        <div class="tabs-bar">
+          <button id="tab-caisse-all" class="tab-item active" onclick="App.switchCaisseFilter('ALL')">
+            📒 Tous les mouvements
+          </button>
+          <button id="tab-caisse-in" class="tab-item" onclick="App.switchCaisseFilter('ENCAISSEMENT')">
+            💵 Encaissements (Entrées)
+          </button>
+          <button id="tab-caisse-expenses" class="tab-item" onclick="App.switchCaisseFilter('DEPENSE')">
+            🧵 Dépenses (Sorties)
+          </button>
+          <button id="tab-caisse-bank" class="tab-item" onclick="App.switchCaisseFilter('VIREMENT_BANQUE')">
+            🏦 Versements Banque
+          </button>
+        </div>
+
+        <!-- Barre d'actions & recherche -->
+        <div class="section-header">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="caisse-search-input" placeholder="Rechercher référence, description, banque..." oninput="App.filterCaisse()">
+          </div>
+
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-secondary" onclick="App.exportCaisseCSV()">Export CSV</button>
+            <button class="btn btn-secondary" onclick="App.openNewExpenseModal()">+ Nouvelle Dépense</button>
+            <button id="btn-caisse-bank-transfer" class="btn btn-indigo" onclick="App.openBankTransferModal()">🏦 Versement / Virement Banque</button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Description / Détails</th>
+                <th>Référence &amp; Mode</th>
+                <th>Montant</th>
+                <th>Solde Caisse</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="caisse-table-body">
+              <!-- Rempli en JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW : COUTURIERS & ÉQUIPE -->
+      <section id="view-tailors" class="view-container" style="display: none;">
+        <div class="section-header">
+          <div>
+            <h3 style="font-size: 18px; font-weight: 700;">Équipe &amp; Ouvriers de l'Atelier</h3>
+            <p style="font-size: 13px; color: var(--text-muted);">Gérez les coupeurs, monteurs, brodeurs et apprentis de votre atelier.</p>
+          </div>
+          <button class="btn btn-primary" onclick="App.openNewTailorModal()">+ Nouvel Ouvrier</button>
+        </div>
+
+        <div id="tailors-grid-container" class="tailors-grid">
+          <!-- Cartes d'ouvriers remplies dynamiquement -->
+        </div>
+      </section>
+
+      <!-- VIEW : PARAMÈTRES ATELIER & SAUVEGARDE -->
+      <section id="view-settings" class="view-container" style="display: none;">
+        <div class="settings-grid">
+          
+          <!-- Carte Informations de l'Atelier (Super Admin uniquement) -->
+          <div id="settings-workshop-card" class="card">
+            <h3 style="font-size: 17px; font-weight: 700; margin-bottom: 16px; color: var(--primary);">
+              🏷️ Identité &amp; Coordonnées de l'Atelier
+            </h3>
+            <form id="settings-form" onsubmit="App.saveWorkshopSettings(event)">
+              <div class="form-group">
+                <label>Nom de l'Atelier / Enseigne</label>
+                <input type="text" id="setting-workshop-name" class="form-control" required>
+              </div>
+
+              <div class="form-group">
+                <label>Slogan ou Mention de spécialité</label>
+                <input type="text" id="setting-workshop-slogan" class="form-control">
+              </div>
+
+              <div class="form-group">
+                <label>Numéro de Téléphone / WhatsApp</label>
+                <input type="text" id="setting-workshop-phone" class="form-control" required>
+              </div>
+
+              <div class="form-group">
+                <label>Adresse physique / Ville / Quartier</label>
+                <input type="text" id="setting-workshop-address" class="form-control" required>
+              </div>
+
+              <div class="form-group">
+                <label>Devise principale</label>
+                <input type="text" id="setting-workshop-currency" class="form-control" value="FCFA">
+              </div>
+
+              <div class="form-group">
+                <label>Conditions de Retrait (Bas de facture)</label>
+                <textarea id="setting-workshop-terms" class="form-control" rows="3"></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width: 100%;">Enregistrer les Coordonnées</button>
+            </form>
+          </div>
+
+          <!-- Carte Sauvegardes & Restauration (Offline & Sécurité) -->
+          <div class="card">
+            <h3 style="font-size: 17px; font-weight: 700; margin-bottom: 16px; color: var(--primary);">
+              💾 Sauvegarde Hors-Ligne &amp; Exports
+            </h3>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+              Toutes vos données sont stockées en local dans cet appareil.
+              Téléchargez régulièrement une sauvegarde ou exportez vos fiches au format Excel (CSV).
+            </p>
+
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
+              <button class="btn btn-indigo" onclick="App.exportDataBackup()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Exporter la Sauvegarde Complète (JSON)
+              </button>
+
+              <label id="settings-import-backup-label" class="btn btn-secondary" style="margin: 0; cursor: pointer;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                Restaurer une Sauvegarde (Importer JSON)
+                <input type="file" id="import-backup-input" accept=".json" style="display: none;" onchange="App.importDataBackup(event)">
+              </label>
+
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button class="btn btn-secondary btn-sm" style="flex: 1;" onclick="App.exportClientsCSV()">Export Clients (CSV)</button>
+                <button class="btn btn-secondary btn-sm" style="flex: 1;" onclick="App.exportOrdersCSV()">Export Commandes (CSV)</button>
+              </div>
+
+              <button id="btn-reload-demo" type="button" class="btn btn-secondary" disabled aria-disabled="true" title="Option indisponible" style="opacity: 0.5; cursor: not-allowed;">
+                🔄 Recharger les Données de Démonstration (Indisponible)
+              </button>
+            </div>
+
+            <!-- Configuration Synchronisation Cloud Supabase (TRD) -->
+            <div style="border-top: 1px solid var(--border); padding-top: 16px;">
+              <h4 style="font-size: 14px; font-weight: 700; color: var(--primary); margin-bottom: 8px;">☁️ Synchronisation Cloud (Optionnelle)</h4>
+              <p style="font-size: 12px; color: #64748b; margin-bottom: 10px;">Liez une base Supabase pour une synchronisation automatique en ligne quand internet est actif.</p>
+              <div class="form-group">
+                <input type="url" id="setting-supabase-url" class="form-control" placeholder="https://votre-projet.supabase.co">
+              </div>
+              <div class="form-group">
+                <input type="password" id="setting-supabase-key" class="form-control" placeholder="Clé publique anon-key">
+              </div>
+              <button class="btn btn-sm btn-indigo" onclick="App.saveCloudSyncSettings()">Enregistrer Clé Cloud</button>
+            </div>
+          </div>
+
+          <!-- Carte Sécurité & Identifiants de Connexion -->
+          <div class="card">
+            <h3 style="font-size: 17px; font-weight: 700; margin-bottom: 16px; color: var(--primary);">
+              🔐 Sécurité &amp; Identifiants de Connexion
+            </h3>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+              Modifiez le nom d'utilisateur et le mot de passe requis pour accéder à l'application.
+            </p>
+          <div class="card" style="margin-top: 20px;">
+            <div class="card-header">
+              <h3 class="card-title">👥 Gestion des utilisateurs</h3>
+            </div>
+            <div class="card-body">
+              <form id="create-user-form" onsubmit="App.createUser(event)" style="margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>Nom et prénom</label>
+                    <input type="text" id="new-user-fullname" class="form-control" placeholder="ex: Moussa Diallo">
+                  </div>
+                  <div class="form-group">
+                    <label>Nom d'utilisateur *</label>
+                    <input type="text" id="new-user-username" class="form-control" placeholder="ex: tailleur1" required>
+                  </div>
+                  <div class="form-group">
+                    <label>Mot de passe * (min. 8 caractères)</label>
+                    <input type="password" id="new-user-password" class="form-control" placeholder="••••••••" minlength="8" required>
+                  </div>
+                  <div class="form-group">
+                    <label>Rôle *</label>
+                    <select id="new-user-role" class="form-control" onchange="App.toggleNewUserPermsState()">
+                      <option value="user">👤 Utilisateur</option>
+                      <option value="admin" id="new-user-role-admin-opt">👑 Administrateur</option>
+                      <option value="super_admin" id="new-user-role-superadmin-opt">⭐ Super Admin</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group" id="new-user-perms-group">
+                  <label>Droits élémentaires attribués :</label>
+                  <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px;">
+                    <label style="display: flex; align-items: center; gap: 6px; font-weight: 500;"><input type="checkbox" class="new-user-perm" value="dashboard" checked> Tableau de bord</label>
+                    <label style="display: flex; align-items: center; gap: 6px; font-weight: 500;"><input type="checkbox" class="new-user-perm" value="clients" checked> Fiches Clients</label>
+                    <label style="display: flex; align-items: center; gap: 6px; font-weight: 500;"><input type="checkbox" class="new-user-perm" value="measurements" checked> Carnet de Mesures</label>
+                    <label style="display: flex; align-items: center; gap: 6px; font-weight: 500;"><input type="checkbox" class="new-user-perm" value="orders" checked> Commandes</label>
+                    <label style="display: flex; align-items: center; gap: 6px; font-weight: 500;"><input type="checkbox" class="new-user-perm" value="invoices"> Factures &amp; Dépenses</label>
+                    <label style="display: flex; align-items: center; gap: 6px; font-weight: 500;"><input type="checkbox" class="new-user-perm" value="pay_invoices"> Solder une facture</label>
+                    <label style="display: flex; align-items: center; gap: 6px; font-weight: 500;"><input type="checkbox" class="new-user-perm" value="manage_invoices"> Modifier / supprimer une facture</label>
+                    <label style="display: flex; align-items: center; gap: 6px; font-weight: 500;"><input type="checkbox" class="new-user-perm" value="caisse"> Module Caisse</label>
+                    <label style="display: flex; align-items: center; gap: 6px; font-weight: 500;"><input type="checkbox" class="new-user-perm" value="bank_transfer"> Versement / Virement à la banque</label>
+                    <label style="display: flex; align-items: center; gap: 6px; font-weight: 500;"><input type="checkbox" class="new-user-perm" value="tailors"> Équipe &amp; Ouvriers</label>
+                  </div>
+                </div>
+                <div class="form-group" id="new-user-superior-perms-group" style="display: none; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 12px;">
+                  <label style="color: #92400e;">Droits supérieurs (attribués par le Super Admin à cet Administrateur) :</label>
+                  <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px;">
+                    <label style="display: flex; align-items: center; gap: 6px; font-weight: 600; color: #78350f;">
+                      <input type="checkbox" class="new-user-superior-perm" value="create_users">
+                      Créer des comptes et donner des droits élémentaires
+                    </label>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">+ Ajouter un utilisateur</button>
+              </form>
+              <div class="table-responsive">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Nom &amp; Prénom</th>
+                      <th>Identifiant</th>
+                      <th>Rôle</th>
+                      <th>Statut</th>
+                      <th>Créé le</th>
+                      <th style="text-align:right;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="users-list-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 20px;">
+            <form id="credentials-form" onsubmit="App.saveCredentialsSettings(event)">
+              <div class="form-group">
+                <label>Nom d'utilisateur *</label>
+                <input type="text" id="setting-login-username" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label>Nouveau mot de passe * (min. 8 caractères)</label>
+                <input type="password" id="setting-login-password" class="form-control" placeholder="Saisir le mot de passe" minlength="8" required>
+              </div>
+              <div class="form-group">
+                <label>Confirmer le mot de passe *</label>
+                <input type="password" id="setting-login-password-confirm" class="form-control" placeholder="Confirmer le mot de passe" minlength="8" required>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width: 100%;">✅ Mettre à jour les Identifiants</button>
+            </form>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- MOBILE BOTTOM NAVIGATION -->
+    <nav class="mobile-bottom-nav">
+      <div class="mobile-nav-items">
+        <button class="mobile-nav-btn active" data-view="dashboard" onclick="App.navigateTo('dashboard')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          Accueil
+        </button>
+        <button class="mobile-nav-btn" data-view="clients" onclick="App.navigateTo('clients')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+          Clients
+        </button>
+        <button class="mobile-nav-btn" data-view="measurements" onclick="App.navigateTo('measurements')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.3 8.7 8.7 21.3c-1 1-2.5 1-3.4 0l-2.6-2.6c-1-1-1-2.5 0-3.4L15.3 2.7c1-1 2.5-1 3.4 0l2.6 2.6c1 1 1 2.5 0 3.4Z"></path></svg>
+          Mesures
+        </button>
+        <button class="mobile-nav-btn" data-view="orders" onclick="App.navigateTo('orders')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 2 18 2 18 6 6 6 6 2"></polygon><rect x="3" y="6" width="18" height="16" rx="2"></rect></svg>
+          Commandes
+        </button>
+        <button class="mobile-nav-btn" data-view="invoices" onclick="App.navigateTo('invoices')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+          Factures
+        </button>
+        <button class="mobile-nav-btn" data-view="caisse" onclick="App.navigateTo('caisse')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+          Caisse
+        </button>
+        <button class="mobile-nav-btn" data-view="tailors" onclick="App.navigateTo('tailors')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+          Équipe
+        </button>
+        <button class="mobile-nav-btn" data-view="settings" onclick="App.navigateTo('settings')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle></svg>
+          Plus
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <!-- ==========================================================================
+       MODALS DE L'APPLICATION
+       ========================================================================== -->
+
+  <!-- MODAL : FICHE CLIENT (AJOUT / MODIFICATION) -->
+  <div id="modal-client" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-client-title">Nouveau Client</h3>
+        <button class="modal-close-btn" onclick="App.closeModal('modal-client')">✕</button>
+      </div>
+      <form id="client-form" onsubmit="App.saveClient(event)">
+        <div class="modal-body">
+          <input type="hidden" id="client-id">
+          
+          <div class="form-group">
+            <label>Nom et Prénom(s) *</label>
+            <input type="text" id="client-full-name" class="form-control" placeholder="ex: Amadou Traoré" required>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Numéro de Téléphone (WhatsApp) *</label>
+              <input type="tel" id="client-phone" class="form-control" placeholder="ex: +225 07 00 00 00 00" required>
+            </div>
+            <div class="form-group">
+              <label>Genre *</label>
+              <select id="client-gender" class="form-control" required>
+                <option value="HOMME">Homme</option>
+                <option value="FEMME">Femme</option>
+                <option value="ENFANT">Enfant</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Adresse / Quartier / Ville</label>
+            <input type="text" id="client-address" class="form-control" placeholder="ex: Cocody Angré, Rue L12">
+          </div>
+
+          <div class="form-group">
+            <label>Remarques / Préférences particulières</label>
+            <textarea id="client-notes" class="form-control" rows="2" placeholder="ex: Client VIP, adore les cols officier, finitions soignées..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="App.closeModal('modal-client')">Annuler</button>
+          <button type="button" class="btn btn-danger" id="btn-delete-client" style="display:none;" onclick="App.deleteCurrentClient()">🗑️ Supprimer</button>
+          <button type="submit" class="btn btn-primary">✅ Valider</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL : CARNET DE MESURES COMPLET -->
+  <div id="modal-measurements" class="modal-overlay">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <h3 id="modal-measurements-title">Prise de Mesures</h3>
+        <button class="modal-close-btn" onclick="App.closeModal('modal-measurements')">✕</button>
+      </div>
+      <form id="measurements-form" onsubmit="App.saveMeasurements(event)">
+        <div class="modal-body">
+          <input type="hidden" id="measurements-client-id">
+          
+          <div style="background: #e0e7ff; color: #312e81; padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-bottom: 16px;">
+            Client : <span id="measurements-client-name-badge">Sélection</span> (Toutes les mesures sont en centimètres <strong>cm</strong>)
+          </div>
+
+          <!-- Section Haut du Corps -->
+          <div class="measure-section-title">
+            <span>👕 Haut du Corps (Buste &amp; Bras)</span>
+          </div>
+          <div class="form-grid">
+            <div class="measure-input-group">
+              <label for="m-neck">Tour de cou</label>
+              <input type="number" step="0.5" id="m-neck" placeholder="0">
+              <span class="unit">cm</span>
+            </div>
+            <div class="measure-input-group">
+              <label for="m-shoulders">Carrure / Épaules</label>
+              <input type="number" step="0.5" id="m-shoulders" placeholder="0">
+              <span class="unit">cm</span>
+            </div>
+            <div class="measure-input-group">
+              <label for="m-chest">Tour de poitrine</label>
+              <input type="number" step="0.5" id="m-chest" placeholder="0">
+              <span class="unit">cm</span>
+            </div>
+            <div class="measure-input-group">
+              <label for="m-waist">Tour de taille</label>
+              <input type="number" step="0.5" id="m-waist" placeholder="0">
+              <span class="unit">cm</span>
+            </div>
+            <div class="measure-input-group">
+              <label for="m-waist-length">Longueur taille</label>
+              <input type="number" step="0.5" id="m-waist-length" placeholder="0">
+              <span class="unit">cm</span>
+            </div>
+            <div class="measure-input-group">
+              <label for="m-sleeve-length">Longueur manche</label>
+              <input type="number" step="0.5" id="m-sleeve-length" placeholder="0">
+              <span class="unit">cm</span>
+            </div>
+            <div class="measure-input-group">
+              <label for="m-bicep">Tour de bras (biceps)</label>
+              <input type="number" step="0.5" id="m-bicep" placeholder="0">
+              <span class="unit">cm</span>
+            </div>
+            <div class="measure-input-group">
+              <label for="m-wrist">Tour de poignet</label>
+              <input type="number" step="0.5" id="m-wrist" placeholder="0">
+              <span class="unit">cm</span>
+            </div>
+            <div class="measure-input-group">
+              <label for="m-top-length">Longueur haut / boubou</label>
+              <input type="number" step="0.5" id="m-top-length" placeholder="0">
+              <span class="unit">cm</span>
+            </div>
+          </div>
+
+          <!-- Section Bas du Corps -->
+          <div class="measure-section-title">
+            <span>👖 Bas du Corps (Hanches &amp; Jambes)</span>
+          </div>
+          <div class="form-grid">
+            <div class="measure-input-group">
+              <label for="m-hips">Tour de bassin / hanches</label>
+              <input type="number" step="0.5" id="m-hips" placeholder="0">
+              <span class="unit">cm</span>
+            </div>
+            <div class="measure-input-group">
+              <label for="m-bottom-length">Longueur pantalon / jupe</label>
+              <input type="number" step="0.5" id="m-bottom-length" placeholder="0">
+              <span class="unit">cm</span>
+            </div>
+            <div class="measure-input-group">
+              <label for="m-thigh">Tour de cuisse</label>
+              <input type="number" step="0.5" id="m-thigh" placeholder="0">
+              <span class="unit">cm</span>
+            </div>
+            <div class="measure-input-group">
+              <label for="m-knee">Tour de genou</label>
+              <input type="number" step="0.5" id="m-knee" placeholder="0">
+              <span class="unit">cm</span>
+            </div>
+            <div class="measure-input-group">
+              <label for="m-ankle">Tour de bas / cheville</label>
+              <input type="number" step="0.5" id="m-ankle" placeholder="0">
+              <span class="unit">cm</span>
+            </div>
+            <div class="measure-input-group">
+              <label for="m-inseam">Entrejambe</label>
+              <input type="number" step="0.5" id="m-inseam" placeholder="0">
+              <span class="unit">cm</span>
+            </div>
+          </div>
+
+          <!-- Mesures personnalisées & Notes spécifiques -->
+          <div class="measure-section-title">
+            <span>✨ Mesures Personnalisées &amp; Spécifiques</span>
+          </div>
+          <div id="custom-measures-container" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;">
+            <!-- Lignes de mesures libres -->
+          </div>
+          <button type="button" class="btn btn-sm btn-secondary" onclick="App.addCustomMeasureRow()">+ Ajouter une mesure personnalisée (ex: décolleté, traîne...)</button>
+
+          <div class="form-group" style="margin-top: 16px;">
+            <label>Remarques sur la morphologie ou le style</label>
+            <textarea id="m-notes" class="form-control" rows="2" placeholder="ex: Épaule gauche légèrement tombante, cambrure marquée..."></textarea>
+          </div>
+
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="App.closeModal('modal-measurements')">Fermer</button>
+          <button type="button" class="btn btn-danger" id="btn-delete-measurements" style="display:none;" onclick="App.deleteCurrentMeasurements()">🗑️ Supprimer les mesures</button>
+          <button type="submit" class="btn btn-primary">✅ Valider les Mesures</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL : COMMANDE & FACTURATION EN FCFA -->
+  <div id="modal-order" class="modal-overlay">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <h3 id="modal-order-title">Nouvelle Commande &amp; Facture</h3>
+        <button class="modal-close-btn" onclick="App.closeModal('modal-order')">✕</button>
+      </div>
+      <form id="order-form" onsubmit="App.saveOrder(event)">
+        <div class="modal-body">
+          <input type="hidden" id="order-id">
+          
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Client *</label>
+              <select id="order-client-id" class="form-control" required>
+                <!-- Rempli par les clients existants -->
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Couturier / Ouvrier assigné</label>
+              <select id="order-tailor-id" class="form-control">
+                <option value="">-- Aucun couturier assigné --</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Coût estimé des fournitures (Fils, zip...) en FCFA</label>
+              <input type="number" id="order-supplies-cost" class="form-control" placeholder="0" min="0" step="1">
+            </div>
+          </div>
+
+          <datalist id="garment-presets">
+            <option value="Grand Boubou 3 pièces Bazin Riche">
+            <option value="Ensemble Veste & Pantalon (Costume)">
+            <option value="Robe de Soirée / Cérémonie">
+            <option value="Robe Sirène en Pagne Wax">
+            <option value="Ensemble Faso Danfani col officier">
+            <option value="Chemise Manche Longue Broderie">
+            <option value="Chemise Manche Courte Décontractée">
+            <option value="Jupe & Haut assorti">
+            <option value="Pantalon Tailleur">
+            <option value="Tunique & Pantalon Traditionnel">
+          </datalist>
+
+          <!-- Tissus & Modèles de la commande (un ou plusieurs modèles dans une seule commande) -->
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-bottom: 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+              <div style="font-size: 13px; font-weight: 700; color: var(--primary); text-transform: uppercase;">
+                👗 Tissus &amp; Modèles de la Commande
+              </div>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <button type="button" class="btn btn-sm btn-secondary" onclick="App.addGarmentModelToCatalog()" style="padding: 4px 10px; font-size: 11px;">+ Catalogue de Modèles</button>
+                <button type="button" class="btn btn-sm btn-indigo" onclick="App.addOrderItemRow()" style="padding: 4px 10px; font-size: 12px;">+ Ajouter un tissu / modèle</button>
+              </div>
+            </div>
+
+            <div class="order-primary-item-card" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px;">
+              <div style="font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 8px;">Modèle 1</div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Type de Tenue / Vêtement *</label>
+                  <input type="text" id="order-garment-type" list="garment-presets" class="form-control" placeholder="ex: Grand Boubou Bazin, Robe Cocktail..." required>
+                </div>
+                <div class="form-group">
+                  <label>Quantité</label>
+                  <input type="number" id="order-primary-item-qty" class="form-control" value="1" min="1" step="1" oninput="App.syncOrderItemsTotal()">
+                </div>
+                <div class="form-group">
+                  <label>Prix Confection (FCFA) <span style="font-weight:400; color:#64748b;">(optionnel)</span></label>
+                  <input type="number" id="order-primary-item-price" class="form-control" placeholder="ex: 25000" min="0" step="1" oninput="App.syncOrderItemsTotal()">
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Description du Modèle, Tissu &amp; Finitions</label>
+                <textarea id="order-description" class="form-control" rows="2" placeholder="ex: Bazin bleu nuit 4 mètres, col officier brodé fil or, 2 poches passepoilées..."></textarea>
+              </div>
+            </div>
+
+            <div id="order-extra-items-container" style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
+              <!-- Lignes de tissus/modèles supplémentaires -->
+            </div>
+          </div>
+
+          <!-- Photo Modèle / Tissu -->
+          <div class="form-group">
+            <label>Photo du Tissu ou Modèle (JPEG, PNG, WEBP — max 2 Mo)</label>
+            <input type="file" id="order-photo-input" accept="image/jpeg,image/png,image/webp,image/gif" class="form-control" onchange="App.handleOrderPhotoUpload(event)">
+            <input type="hidden" id="order-photo-data">
+            <div id="order-photo-preview-container" style="margin-top: 10px; display: none;">
+              <div class="photo-preview-box">
+                <img id="order-photo-preview-img" src="" alt="Aperçu modèle">
+                <button type="button" class="remove-photo-btn" onclick="App.removeOrderPhoto()">✕</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Date de Dépôt / Prise</label>
+              <input type="date" id="order-deposit-date" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label>Date d'Essayage convenue</label>
+              <input type="date" id="order-fitting-date" class="form-control">
+            </div>
+            <div class="form-group">
+              <label>Date de Livraison convenue *</label>
+              <input type="date" id="order-delivery-date" class="form-control" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Statut de confection</label>
+            <select id="order-status" class="form-control">
+              <option value="EN_ATTENTE">En attente</option>
+              <option value="EN_COURS">Coupe &amp; Montage</option>
+              <option value="ESSAYAGE">Essayage</option>
+              <option value="PRET">Prêt pour livraison</option>
+              <option value="LIVRE">Livré au client</option>
+            </select>
+          </div>
+
+          <!-- Section Facturation FCFA -->
+          <div style="background: #fdfaf3; border: 1px solid #fef3c7; border-radius: 8px; padding: 16px; margin-top: 14px;">
+            <div style="font-size: 14px; font-weight: 700; color: #b45309; text-transform: uppercase; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
+              <span>💰</span> Facturation en Francs CFA (FCFA)
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Prix Total de la Confection (FCFA) *</label>
+                <input type="number" id="order-total-amount" class="form-control" placeholder="ex: 50000" min="0" step="1" required oninput="App.updateOrderFinancialPreview()">
+              </div>
+
+              <div class="form-group">
+                <label>Avance / Acompte perçu (FCFA)</label>
+                <input type="number" id="order-advance-paid" class="form-control" placeholder="0" min="0" step="1" oninput="App.updateOrderFinancialPreview()">
+              </div>
+
+              <div class="form-group">
+                <label>Mode de règlement de l'avance</label>
+                <select id="order-payment-method" class="form-control">
+                  <option value="Espèces">Espèces</option>
+                  <option value="Wave">Wave</option>
+                  <option value="Orange Money">Orange Money</option>
+                  <option value="MTN MoMo">MTN MoMo</option>
+                  <option value="Moov Money">Moov Money</option>
+                  <option value="Virement / Chèque">Virement / Chèque</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 12px; border-radius: 6px; border: 1px solid #e2e8f0; margin-top: 8px;">
+              <span style="font-size: 14px; font-weight: 700; color: #334155;">Reste à Payer Calculé :</span>
+              <span id="order-balance-preview" style="font-size: 18px; font-weight: 800; color: var(--danger);">0 FCFA</span>
+            </div>
+          </div>
+
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="App.closeModal('modal-order')">Annuler</button>
+          <button type="button" class="btn btn-danger" id="btn-delete-order" style="display:none;" onclick="App.deleteCurrentOrder()">🗑️ Supprimer</button>
+          <button type="submit" class="btn btn-primary">✅ Valider la Commande</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL : APERÇU FACTURE / REÇU PROFESSIONNEL -->
+  <div id="modal-invoice-preview" class="modal-overlay">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <h3 id="modal-invoice-title">Facture / Reçu d'Atelier</h3>
+        <button class="modal-close-btn" onclick="App.closeModal('modal-invoice-preview')">✕</button>
+      </div>
+      <div class="modal-body invoice-preview-body" style="background: #f1f5f9; padding: 20px;">
+        
+        <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
+          <div style="display: flex; gap: 6px;">
+            <button id="btn-format-a4" class="btn btn-sm btn-secondary active" onclick="App.switchInvoicePreviewFormat('a4')">Format A4</button>
+            <button id="btn-format-receipt" class="btn btn-sm btn-secondary" onclick="App.switchInvoicePreviewFormat('receipt')">Ticket Thermique (80mm)</button>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-sm btn-indigo" onclick="App.recordNewPaymentForCurrentInvoice()">+ Encaisser un Acompte</button>
+            <button class="btn btn-sm btn-success" onclick="App.shareCurrentInvoiceWhatsApp()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+              Partager WhatsApp
+            </button>
+            <button class="btn btn-sm btn-indigo" onclick="App.downloadCurrentInvoicePDF()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              Télécharger PDF
+            </button>
+            <button class="btn btn-sm btn-primary" onclick="App.printCurrentInvoice()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+              Imprimer
+            </button>
+          </div>
+        </div>
+
+        <!-- Zone de Facture Injectée -->
+        <div id="printable-invoice-content" style="box-shadow: var(--shadow-md); border-radius: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; background: #fff;">
+          <!-- Contenu généré dynamiquement -->
+        </div>
+
+      </div>
+      <div class="modal-footer no-print">
+        <button type="button" class="btn btn-secondary" onclick="App.closeModal('modal-invoice-preview')">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL : ENCAISSEMENT D'ACOMPTE / RÈGLEMENT -->
+  <div id="modal-payment" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Encaisser un Paiement / Acompte</h3>
+        <button class="modal-close-btn" onclick="App.closeModal('modal-payment')">✕</button>
+      </div>
+      <form id="payment-form" onsubmit="App.savePayment(event)">
+        <div class="modal-body">
+          <input type="hidden" id="payment-invoice-id">
+          
+          <div style="background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <div>
+              <div style="font-size: 13px; color: var(--text-muted);">Solde actuel restant à payer :</div>
+              <div id="payment-current-balance-display" style="font-size: 20px; font-weight: 800; color: var(--danger);">0 FCFA</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="App.fillExactBalancePayment()">Solder le montant exact</button>
+          </div>
+
+          <div class="form-group">
+            <label>Montant Encaissé (FCFA) — paiement total ou partiel *</label>
+            <input type="number" id="payment-amount" class="form-control" placeholder="ex: 15000" min="1" step="1" required oninput="App.updatePaymentPreview()">
+            <div id="payment-remaining-after" style="font-size: 12px; color: var(--text-muted); margin-top: 6px;"></div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Date du Règlement</label>
+              <input type="date" id="payment-date" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label>Moyen de Paiement</label>
+              <select id="payment-method" class="form-control">
+                <option value="Espèces">Espèces</option>
+                <option value="Wave">Wave</option>
+                <option value="Orange Money">Orange Money</option>
+                <option value="MTN MoMo">MTN MoMo</option>
+                <option value="Moov Money">Moov Money</option>
+                <option value="Virement / Chèque">Virement / Chèque</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Note / Référence transaction</label>
+            <input type="text" id="payment-note" class="form-control" placeholder="ex: Réf Wave #98234, 2ème acompte...">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="App.closeModal('modal-payment')">Annuler</button>
+          <button type="submit" class="btn btn-success">Valider l'Encaissement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL : MODIFIER UN UTILISATEUR -->
+  <div id="modal-edit-user" class="modal-overlay">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3 class="modal-title">✏️ Modifier le compte utilisateur</h3>
+        <button type="button" class="modal-close-btn" onclick="App.closeModal('modal-edit-user')">✕</button>
+      </div>
+      <form onsubmit="App.saveEditedUser(event)">
+        <input type="hidden" id="edit-user-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Nom et prénom</label>
+            <input type="text" id="edit-user-fullname" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Identifiant de connexion *</label>
+            <input type="text" id="edit-user-username" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>Rôle *</label>
+            <select id="edit-user-role" class="form-control" onchange="App.toggleEditUserPermsState()">
+              <option value="user">👤 Utilisateur</option>
+              <option value="admin" id="edit-user-role-admin-opt">👑 Administrateur</option>
+              <option value="super_admin" id="edit-user-role-superadmin-opt">⭐ Super Admin</option>
+            </select>
+          </div>
+          <div class="form-group" id="edit-user-perms-group">
+            <label>Droits élémentaires :</label>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px;">
+              <label style="display: flex; align-items: center; gap: 6px; font-weight: 500;"><input type="checkbox" class="edit-user-perm" value="dashboard"> Tableau de bord</label>
+              <label style="display: flex; align-items: center; gap: 6px; font-weight: 500;"><input type="checkbox" class="edit-user-perm" value="clients"> Fiches Clients</label>
+              <label style="display: flex; align-items: center; gap: 6px; font-weight: 500;"><input type="checkbox" class="edit-user-perm" value="measurements"> Carnet de Mesures</label>
+              <label style="display: flex; align-items: center; gap: 6px; font-weight: 500;"><input type="checkbox" class="edit-user-perm" value="orders"> Commandes</label>
+              <label style="display: flex; align-items: center; gap: 6px; font-weight: 500;"><input type="checkbox" class="edit-user-perm" value="invoices"> Factures &amp; Dépenses</label>
+              <label style="display: flex; align-items: center; gap: 6px; font-weight: 500;"><input type="checkbox" class="edit-user-perm" value="pay_invoices"> Solder une facture</label>
+              <label style="display: flex; align-items: center; gap: 6px; font-weight: 500;"><input type="checkbox" class="edit-user-perm" value="manage_invoices"> Modifier / supprimer une facture</label>
+              <label style="display: flex; align-items: center; gap: 6px; font-weight: 500;"><input type="checkbox" class="edit-user-perm" value="caisse"> Module Caisse</label>
+              <label style="display: flex; align-items: center; gap: 6px; font-weight: 500;"><input type="checkbox" class="edit-user-perm" value="bank_transfer"> Versement / Virement à la banque</label>
+              <label style="display: flex; align-items: center; gap: 6px; font-weight: 500;"><input type="checkbox" class="edit-user-perm" value="tailors"> Équipe &amp; Ouvriers</label>
+            </div>
+          </div>
+          <div class="form-group" id="edit-user-superior-perms-group" style="display: none; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 12px;">
+            <label style="color: #92400e;">Droits supérieurs (attribués par le Super Admin) :</label>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px;">
+              <label style="display: flex; align-items: center; gap: 6px; font-weight: 600; color: #78350f;">
+                <input type="checkbox" class="edit-user-superior-perm" value="create_users">
+                Créer des comptes et donner des droits élémentaires
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="App.closeModal('modal-edit-user')">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL : CONFIRMATION D'ACTION -->
+  <div id="modal-confirm-dialog" class="modal-overlay" style="z-index: 2200;">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="confirm-dialog-title">Confirmation</h3>
+        <button type="button" class="modal-close-btn" id="confirm-dialog-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-dialog-message" style="font-size: 14px; color: #1e293b; line-height: 1.5; margin: 0;"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="confirm-dialog-cancel">Annuler</button>
+        <button type="button" class="btn btn-primary" id="confirm-dialog-ok">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL : SAISIE TEXTE (REMPLACE window.prompt POUR ELECTRON) -->
+  <div id="modal-prompt-dialog" class="modal-overlay" style="z-index: 2200;">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="prompt-dialog-title">Saisie</h3>
+        <button type="button" class="modal-close-btn" id="prompt-dialog-close">✕</button>
+      </div>
+      <form id="prompt-dialog-form">
+        <div class="modal-body">
+          <label id="prompt-dialog-label" for="prompt-dialog-input" style="display: block; font-size: 14px; color: #1e293b; margin-bottom: 8px; font-weight: 600;"></label>
+          <input type="text" id="prompt-dialog-input" class="form-control" required>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="prompt-dialog-cancel">Annuler</button>
+          <button type="submit" class="btn btn-primary">Valider</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL : MODIFIER SON MOT DE PASSE -->
+  <div id="modal-change-password" class="modal-overlay" style="z-index: 2100;">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3>🔑 Modifier mon mot de passe</h3>
+        <button type="button" class="modal-close-btn" onclick="App.closeModal('modal-change-password')">✕</button>
+      </div>
+      <form id="change-password-form" onsubmit="App.submitOwnPasswordChange(event)">
+        <div class="modal-body">
+          <div style="background: #f8fafc; border: 1px solid var(--border); padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 14px;">
+            Compte connecté : <strong id="own-pass-username-badge">-</strong>
+          </div>
+          <div class="form-group">
+            <label for="own-pass-current">Mot de passe actuel *</label>
+            <input type="password" id="own-pass-current" class="form-control" autocomplete="current-password" placeholder="••••••••" required>
+          </div>
+          <div class="form-group">
+            <label for="own-pass-new">Nouveau mot de passe * (min. 8 caractères)</label>
+            <input type="password" id="own-pass-new" class="form-control" autocomplete="new-password" placeholder="••••••••" minlength="8" required>
+          </div>
+          <div class="form-group">
+            <label for="own-pass-confirm">Confirmer le nouveau mot de passe *</label>
+            <input type="password" id="own-pass-confirm" class="form-control" autocomplete="new-password" placeholder="••••••••" minlength="8" required>
+          </div>
+          <div id="own-pass-error" style="display: none; background: #fee2e2; color: #991b1b; border-radius: 8px; padding: 10px 12px; font-size: 13px; font-weight: 600;"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="App.closeModal('modal-change-password')">Annuler</button>
+          <button type="submit" class="btn btn-primary">✅ Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL : RÉINITIALISER MOT DE PASSE UTILISATEUR (ADMIN) -->
+  <div id="modal-reset-user-password" class="modal-overlay" style="z-index: 2100;">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3>🔑 Réinitialiser le mot de passe</h3>
+        <button type="button" class="modal-close-btn" onclick="App.closeModal('modal-reset-user-password')">✕</button>
+      </div>
+      <form id="reset-user-password-form" onsubmit="App.submitResetUserPassword(event)">
+        <input type="hidden" id="reset-pass-user-id">
+        <div class="modal-body">
+          <div style="background: #f8fafc; border: 1px solid var(--border); padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 14px;">
+            Utilisateur cible : <strong id="reset-pass-username-badge">-</strong>
+          </div>
+          <div class="form-group">
+            <label for="reset-pass-new">Nouveau mot de passe * (min. 8 caractères)</label>
+            <input type="password" id="reset-pass-new" class="form-control" autocomplete="new-password" placeholder="••••••••" minlength="8" required>
+          </div>
+          <div class="form-group">
+            <label for="reset-pass-confirm">Confirmer le mot de passe *</label>
+            <input type="password" id="reset-pass-confirm" class="form-control" autocomplete="new-password" placeholder="••••••••" minlength="8" required>
+          </div>
+          <div id="reset-pass-error" style="display: none; background: #fee2e2; color: #991b1b; border-radius: 8px; padding: 10px 12px; font-size: 13px; font-weight: 600;"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="App.closeModal('modal-reset-user-password')">Annuler</button>
+          <button type="submit" class="btn btn-primary">✅ Réinitialiser</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL : NOUVELLE DÉPENSE / FOURNITURE -->
+  <div id="modal-expense" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Enregistrer une Dépense / Fourniture</h3>
+        <button class="modal-close-btn" onclick="App.closeModal('modal-expense')">✕</button>
+      </div>
+      <form id="expense-form" onsubmit="App.saveExpense(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Date *</label>
+            <input type="date" id="expense-date" class="form-control" required>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Catégorie *</label>
+              <select id="expense-category" class="form-control" required>
+                <option value="Fournitures">Fournitures (Fils, zip, boutons)</option>
+                <option value="Tissus">Achat Tissus & Doublures</option>
+                <option value="Matériel">Matériel (Aiguilles, ciseaux, huile)</option>
+                <option value="Charges">Charges (Électricité, loyer)</option>
+                <option value="Salaires">Avance ouvrier / main d'œuvre</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Montant en FCFA *</label>
+              <input type="number" id="expense-amount" class="form-control" placeholder="ex: 5000" min="1" step="1" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Description précise de la dépense *</label>
+            <input type="text" id="expense-description" class="form-control" placeholder="ex: 5 bobines fil doré, 3 fermetures éclair invisibles..." required>
+          </div>
+
+          <div style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;">
+            ℹ️ Ce montant sera automatiquement déduit du solde de la Caisse.
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="App.closeModal('modal-expense')">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer la Dépense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL : VERSEMENT / VIREMENT BANCAIRE -->
+  <div id="modal-bank-transfer" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🏦 Versement / Virement à la Banque</h3>
+        <button type="button" class="modal-close-btn" onclick="App.closeModal('modal-bank-transfer')">✕</button>
+      </div>
+      <form id="bank-transfer-form" onsubmit="App.saveBankTransfer(event)">
+        <div class="modal-body">
+          <div style="background: #eff6ff; padding: 12px; border-radius: 8px; border: 1px solid #bfdbfe; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <div>
+              <div style="font-size: 13px; color: #1e40af;">Solde disponible en Caisse :</div>
+              <div id="bank-transfer-available-balance" style="font-size: 20px; font-weight: 800; color: #1d4ed8;">0 FCFA</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="App.fillFullCashBalanceTransfer()">Verser tout le solde</button>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Montant du Versement (FCFA) *</label>
+              <input type="number" id="bank-transfer-amount" class="form-control" placeholder="ex: 100000" min="1" step="1" required oninput="App.updateBankTransferPreview()">
+              <div id="bank-transfer-remaining-preview" style="font-size: 12px; color: var(--text-muted); margin-top: 6px;"></div>
+            </div>
+            <div class="form-group">
+              <label>Date du Versement *</label>
+              <input type="date" id="bank-transfer-date" class="form-control" required>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Banque Destinataire *</label>
+              <input type="text" id="bank-transfer-bank" list="bank-presets" class="form-control" placeholder="ex: SGBCI, Ecobank, NSIA..." required>
+              <datalist id="bank-presets">
+                <option value="SGBCI">
+                <option value="NSIA Banque">
+                <option value="Ecobank">
+                <option value="BOA (Bank of Africa)">
+                <option value="Coris Bank">
+                <option value="UBA">
+                <option value="BACI">
+                <option value="SIB">
+                <option value="Orabank">
+                <option value="Bridge Bank">
+              </datalist>
+            </div>
+            <div class="form-group">
+              <label>N° Bordereau / Référence</label>
+              <input type="text" id="bank-transfer-reference" class="form-control" placeholder="ex: BORD-2026-001">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Déposant / Effectué par</label>
+            <input type="text" id="bank-transfer-depositor" class="form-control" placeholder="Nom de la personne qui dépose">
+          </div>
+
+          <div class="form-group">
+            <label>Note / Observation</label>
+            <input type="text" id="bank-transfer-note" class="form-control" placeholder="ex: Versement recettes de la semaine...">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="App.closeModal('modal-bank-transfer')">Annuler</button>
+          <button type="submit" class="btn btn-indigo">✅ Valider le Versement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL : NOUVEL OUVRIER / COUTURIER -->
+  <div id="modal-tailor" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-tailor-title">Nouvel Ouvrier / Couturier</h3>
+        <button class="modal-close-btn" onclick="App.closeModal('modal-tailor')">✕</button>
+      </div>
+      <form id="tailor-form" onsubmit="App.saveTailor(event)">
+        <div class="modal-body">
+          <input type="hidden" id="tailor-id">
+
+          <div class="form-group">
+            <label>Nom et Prénom *</label>
+            <input type="text" id="tailor-full-name" class="form-control" placeholder="ex: Moussa Diakité" required>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Spécialité *</label>
+              <input type="text" id="tailor-specialty" list="specialty-presets" class="form-control" placeholder="ex: Coupeur, Monteur Bazin..." required>
+              <datalist id="specialty-presets">
+                <option value="Chef Coupeur">
+                <option value="Monteur Bazin & Traditionnel">
+                <option value="Couturier Costumes / Vestes">
+                <option value="Spécialiste Robes & Cérémonies">
+                <option value="Finition, Repassage & Broderie">
+                <option value="Apprenti / Aide-couturier">
+              </datalist>
+            </div>
+
+            <div class="form-group">
+              <label>Téléphone</label>
+              <input type="tel" id="tailor-phone" class="form-control" placeholder="ex: +225 05 00 00 00">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="App.closeModal('modal-tailor')">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATIONS CONTAINER -->
+  <div id="toast-container"></div>
+
+  </div><!-- fin app-container -->
+
+  <!-- SCRIPTS -->
+  <script src="./js/jspdf.umd.min.js"></script>
+  <script src="./js/db.js"></script>
+  <script src="./js/models.js"></script>
+  <script src="./js/pdf-generator.js"></script>
+  <script src="./js/app.js"></script>
+
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(e=>console.error("Service Worker:",e)));}</script>
+</body>
+</html>
